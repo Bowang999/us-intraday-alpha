@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>美股日内因子研究 · End-of-Day Alpha</title>
+<meta name="claude:search" content="美股日内因子研究：检验尾盘反转，构造近期加权反转、同时段延续、收盘压力等日内因子，并用新数据和中证800复核。深色研究网页，含交易时间轴、图表和局限说明。An intraday US equity alpha research page about the last half hour of trading.">
+<meta name="description" content="美股日内因子研究：尾盘反转的检验、四个日内因子的构造、回测、新数据检验与 A 股复核。">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<style>
+:root{color-scheme:dark;--bg:#070e19;--panel:#0b1523;--edge:#21344b;--ink:#f1f6fc;--body:#c3d0e0;--muted:#94a9c1;--cyan:#5be5fb;--mint:#57eed2;--amber:#ffc271;--in:#2b9db0;--out:#cf7c1f;--base:#71869f}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--body);font:16px/1.85 "Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+h1,h2,h3,p,ul,dl,dd,figure{margin:0}h1,h2,h3,b,strong{color:var(--ink)}h1,h2,h3{line-height:1.35;text-wrap:balance}
+a{color:var(--cyan);text-underline-offset:4px}:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.w{width:min(92%,1160px);margin-inline:auto}
+.scroll{overflow-x:auto}
+section{padding:60px 0;border-top:1px solid var(--edge)}
+h2{font-size:clamp(25px,3vw,34px);letter-spacing:-.02em;margin-bottom:14px}h3{font-size:21px;margin-bottom:8px}
+.lead{max-width:46em;margin-bottom:26px}.lead p+p{margin-top:12px}
+small,.note{font-size:13.5px;line-height:1.7;color:var(--muted)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:26px 44px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:20px 22px}
+.panel h4{margin:0 0 4px;font-size:15.5px;color:var(--ink);line-height:1.5}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13.5px;color:var(--body);margin:4px 0 6px}.key i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:7px;vertical-align:-1px}
+svg{display:block;width:100%;height:auto;font-family:inherit}
+.f{font:17px/1.7 Cambria,"Times New Roman",serif;color:var(--ink);background:#0d1b2d;border-left:3px solid var(--cyan);padding:12px 16px;margin:14px 0;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px}th,td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--edge);white-space:nowrap}th{color:var(--muted);font-weight:500;font-size:13.5px}td:first-child,th:first-child{text-align:left}tr.hi td{color:var(--ink);font-weight:600;background:#0f2133}
+.tip{position:fixed;z-index:9;pointer-events:none;background:#14263b;border:1px solid #38536f;border-radius:8px;padding:7px 11px;font-size:13.5px;line-height:1.6;color:var(--ink);opacity:0;max-width:260px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+nav{position:sticky;top:0;z-index:5;background:#070e19f2;border-bottom:1px solid var(--edge)}
+nav .w{display:flex;gap:22px;align-items:center;height:54px;overflow-x:auto;white-space:nowrap;font-size:14.5px}
+nav a{color:var(--body);text-decoration:none;flex:none;padding:10px 0}nav a:hover{color:var(--cyan)}nav b{flex:none;margin-right:10px}
+.hero{border:0;padding:46px 0 48px;background:linear-gradient(120deg,#0a172a,#091322)}
+h1{font-size:clamp(33px,5vw,52px);letter-spacing:-.03em;line-height:1.2;margin-bottom:16px}
+.hero p{max-width:44em;font-size:17px}
+#day{margin:30px 0 26px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:18px 34px}
+.figs dt{font-size:14px;color:var(--muted)}.figs dd{font-size:29px;font-weight:650;color:var(--ink);line-height:1.4}.figs span{display:block;font-size:14px;font-weight:400;color:var(--body);line-height:1.6}
+</style>
+<nav aria-label="页面目录"><div class="w"><b>美股日内因子研究</b><a href="#paper">论文与检验</a><a href="#ideas">四个想法</a><a href="#result">合成结果</a><a href="#checks">检验</a><a href="#new">新数据</a><a href="#cn">A 股复核</a><a href="#limits">局限</a></div></nav>
+<main>
+<section class="hero"><div class="w">
+<h1>收盘前半小时的涨跌，有一部分可以提前知道</h1>
+<p>从一篇讲尾盘反转的论文出发，先用自己的数据检验它，再提出四个日内因子。前三个用 15:00 前已知的信息，预测 15:30 到收盘；第四个用收盘后已知的信息，预测次日开盘后半小时。</p>
+<div id="day" role="img" aria-label="交易日时间轴：前收盘到 15:00 用来算信号，15:00 到 15:30 用来计算和下单，15:30 到 16:00 是预测和持有的时段"></div>
+<dl class="figs">
+<div><dt>合成因子 RankIC</dt><dd>0.045</dd><span>论文基准信号 0.021（2016—2024）</span></div>
+<div><dt>每交易 1 美元赚多少</dt><dd>1.27 bp</dd><span>基准 0.70 bp，都是成本前</span></div>
+<div><dt>50 天新数据的 RankIC</dt><dd>0.021</dd><span>方向一致，但不到之前的一半</span></div>
+<div><dt>中证 800 复核 RankIC</dt><dd>0.078</dd><span>2024 年起降到 0.055</span></div>
+</dl>
+</div></section>
+
+<section id="paper"><div class="w">
+<h2>论文的核心结论在我的数据里成立，但没那么整齐</h2>
+<div class="lead"><p>Baltussen、Da 和 Soebhag（2026）发现：当天到 15:00 为止跌得多的股票，最后半小时往往反弹。他们把这段涨跌叫作 ROD3。</p>
+<div class="f">ROD3 = P<sub>15:00</sub> ÷ P<sub>前收盘</sub> − 1</div>
+<p>我用 2016 年到 2026 年 9 月的美股重新检验。样本和原文不同（原文 1993—2024 年、逐笔数据，我用 30 分钟数据），所以这是一次独立检验，不是逐条复现。</p></div>
+<div class="two">
+<figure class="panel"><h4>按 ROD3 分五组，最后半小时的收益（减五组平均，bp/天）</h4><div class="key"><span><i style="background:var(--in)"></i>我的检验</span><span><i style="background:var(--base)"></i>论文</span></div><div class="c" id="c1"></div><small>最左边是当天跌得最多的一组。按市值加权。</small></figure>
+<div><h3>成立的部分</h3><p>回归系数 −0.50（t = −6.2），论文是 −0.49：当天多跌 1%，最后半小时平均多涨约 0.5 bp。全天各个半小时里，最后这段最强。</p>
+<h3 style="margin-top:20px">不一样的部分</h3><p>论文里主要是输家反弹，我这里输家反弹和赢家回落差不多大。反弹在次日有没有还回去，也不清楚。而且不是每年都有：2020 和 2021 年几乎为零。</p>
+<h3 style="margin-top:20px">直接拿来交易太薄</h3><p>每天买卖一轮，每交易 1 美元只赚 0.70 bp（成本前）。所以后面的想法都围绕一件事：<strong>让每一美元交易赚得更多。</strong></p></div>
+</div>
+</div></section>
+
+<section id="ideas"><div class="w">
+<h2>四个想法，用同一把尺子比</h2>
+<div class="lead"><p>每个信号都按同一套规则：先去极值，再对行业和市值中性化；做多得分最高的五分之一，做空最低的五分之一；按市值加权，限制单只权重；15:30 进场，收盘竞价离场，不过夜。2016—2024 年定公式，2025 年以后用来看稳不稳。</p>
+<div class="key"><span><i style="background:var(--in)"></i>2016—2024</span><span><i style="background:var(--out)"></i>2025—2026.09</span></div></div>
+<style>.idea{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:22px 44px;padding:34px 0;border-top:1px dashed var(--edge)}.idea:first-of-type{border:0;padding-top:0}.idea p+p{margin-top:10px}.idea dl{display:flex;flex-wrap:wrap;gap:8px 30px;margin-top:16px}.idea dt{font-size:13.5px;color:var(--muted);line-height:1.5}.idea dd{color:var(--ink);font-weight:600;font-size:18px}</style>
+<div id="idealist"></div>
+</div></section>
+
+<section id="result"><div class="w">
+<h2>三个尾盘想法合在一起，预测力是基准的两倍</h2>
+<div class="lead"><p>前三个预测的是同一段时间，直接等权相加。想法一和基准很像（相关 0.87），想法二、三和基准几乎无关，所以合起来有提高。</p></div>
+<div class="panel scroll"><table><thead><tr><th>信号</th><th>RankIC<br>前段 / 后段</th><th>RankIC 稳定性</th><th>成本前夏普<br>前段 / 后段</th><th>每美元赚<br>bp</th><th>最大五分之一<br>股票，bp</th><th>和基准<br>相关</th></tr></thead><tbody id="tb"></tbody></table></div>
+<p class="note" style="margin:10px 0 28px">前段 2016—2024，后段 2025—2026.09。稳定性 = 每日 RankIC 的均值 ÷ 标准差。想法四预测的是次日开盘到 10:00，单列。夏普没有扣成本，不能当作可以实现的收益。</p>
+<figure class="panel"><h4>每年的多空收益（bp/天，成本前）</h4><div class="key"><span><i style="background:var(--base)"></i>论文基准</span><span><i style="background:var(--in)"></i>三个想法合成</span></div><div class="c" id="c2"></div><small>2026 年到 9 月。11 年里合成都为正，但 2023 年比基准低，2022 年几乎一样。</small></figure>
+</div></section>
+
+<section id="checks"><div class="w">
+<h2>它是真的尾盘现象，也只在尾盘有用</h2>
+<div class="two" style="margin-bottom:26px">
+<figure class="panel"><h4>晚进场几分钟，还剩多少（每美元赚多少 bp）</h4><div class="c" id="c3"></div><small>15:30 之后的进场时间用 5 分钟线检验。将近一半是最后五分钟和收盘竞价赚到的。</small></figure>
+<figure class="panel"><h4>同一个信号，对之后每一段的 RankIC</h4><div class="c" id="c4"></div><small>2016—2024 年，三个想法合成。隔夜和次日白天基本没有预测力，到次日尾盘又出现。</small></figure>
+</div>
+<div class="two">
+<div><h3>不是已知风格的影子</h3><p>去掉动量、过去一个月涨跌、波动率、非流动性和市场 Beta 之后，RankIC 还有 0.042 / 0.033。五个风格只解释信号的 5%。</p></div>
+<div><h3>换个行情也在</h3><p>市场涨或跌、平静或波动、个股分化大或小，六种状态下 RankIC 都在 0.042 到 0.047 之间。</p></div>
+<div><h3>不能多拿一天</h3><p>2016—2024 年里，尾盘的推动第二天白天大多还回去。拿到次日收盘，成本前夏普从 8.5 / 6.2 掉到 1.0 / 2.2。</p></div>
+<div><h3>容量受收盘竞价限制</h3><p>按不超过收盘竞价成交的 5% 估算，2025—2026 年多空两边各约 2.5 亿美元。想法四走开盘竞价，只有约 1600 万。</p></div>
+</div>
+</div></section>
+
+<section id="new"><div class="w">
+<h2>真正的新数据：还有效，但弱了一半多</h2>
+<div class="lead"><p>2025 年以后那段，探索时已经看过，只能算稳健性检查。为了有一次干净的检验，我在 12 月 3 日先写定计划：公式和权重全部不动，等 2026 年 10 月 1 日到 12 月 11 日的数据出齐后只跑一次，不管结果好坏都写出来。</p></div>
+<div class="two">
+<figure class="panel"><h4>50 个交易日，每日 RankIC 累加</h4><div class="key"><span><i style="background:var(--in)"></i>三个想法合成</span><span><i style="background:var(--base)"></i>论文基准</span></div><div class="c" id="c5"></div></figure>
+<div><div class="panel scroll"><table><thead><tr><th>信号</th><th>50 天 RankIC</th><th>t</th><th>之前<br>前段 / 后段</th></tr></thead><tbody id="tn"></tbody></table></div>
+<p style="margin-top:16px">合成因子方向没变（t = 2.5），但只有之前的一半不到。拖后腿的是<strong>反转</strong>：论文基准接近零，想法一变成负的。<strong>同时段延续和收盘压力</strong>还在，想法四也稳住了。</p><p class="note" style="margin-top:8px">50 天很短，这不足以推翻十年的结果，也不足以证明它。想法四在这段用开盘第一笔成交价代替官方开盘价。</p></div>
+</div>
+</div></section>
+
+<section id="cn"><div class="w">
+<h2>换到 A 股：延续还在，反转很弱</h2>
+<div class="two">
+<figure class="panel"><h4>中证 800 的 RankIC（14:30 到收盘，想法四为开盘到 10:00）</h4><div class="key"><span><i style="background:var(--in)"></i>2020—2023</span><span><i style="background:var(--out)"></i>2024—2026.11</span></div><div class="c" id="c6"></div></figure>
+<div><p>换到每天约 790 只中证 800 成分股。想法二、三、四的做法不变；想法一的五段按 A 股交易时间重切，权重用 2020—2023 年重新估计。想法二和想法三每年都为正，而且同样只出现在尾盘：最后半小时 0.053，开盘半小时只有 0.006。</p><p style="margin-top:12px">反转不行：基准信号后段是负的，想法一也从 0.052 掉到 0.011。</p><p style="margin-top:12px">A 股当天买入不能当天卖出，所以这里只看预测力，不做交易回测。</p><p class="note" style="margin-top:12px">成分股和行业按当时的名单，不用今天的名单往回套。</p></div>
+</div>
+</div></section>
+
+<section id="limits"><div class="w">
+<h2>局限</h2>
+<style>#limits ul{padding-left:1.2em}#limits li+li{margin-top:12px}</style>
+<div class="two">
+<ul><li><strong>单独交易大概率不赚钱。</strong>所有收益都是成本前，每天换手 200%。用收盘时的买卖价差粗估：进场离场都付价差，扣完是亏的；只有进场付，全样本大约打平。更现实的用法是并进换手已经很高的大组合。</li><li><strong>没有盘中报价。</strong>用的是 30 分钟和 5 分钟线，15:30 真正能成交在什么价位不知道。</li><li><strong>没算融券成本</strong>，做空那一边会打折扣。</li></ul>
+<ul><li><strong>2025 年以后不是没看过的样本外。</strong>只有上面那 50 天是。</li><li><strong>机制没有直接验证。</strong>论文用散户和卖空的逐笔数据解释反转，我没有这些数据。</li><li><strong>下一步</strong>：用逐笔数据量出 15:30 的真实成交价和价差，用收盘竞价的买卖不平衡数据直接看尾盘压力。</li></ul>
+</div>
+</div></section>
+</main>
+<style>footer{border-top:1px solid var(--edge);padding:34px 0 60px;font-size:14px;color:var(--muted)}footer p+p{margin-top:8px}</style>
+<footer><div class="w"><p><b>数据</b>　CRSP（股票池、市值、官方开收盘价，含退市股票）；Alpaca（30 分钟、5 分钟线和竞价成交）；Compustat（行业）；BaoStock（A 股）。本页只有汇总结果，不含原始数据。</p>
+<p><b>参考</b>　Baltussen, Da &amp; Soebhag (2026), End-of-Day Reversal；Heston, Korajczyk &amp; Sadka (2010), Intraday Patterns in the Cross-section of Stock Returns。</p>
+<p>Bo Wang, University of Cambridge　·　2026 年 12 月　·　<a href="https://bowang999.github.io/factor-atlas/">另一个项目：A 股因子手记</a></p><p>研究展示，不构成投资建议。</p></div></footer>
+<div class="tip" id="tip" role="status"></div>
+<script>
+{
+const $=i=>document.getElementById(i),N='http://www.w3.org/2000/svg',C={in:'#2b9db0',out:'#cf7c1f',base:'#71869f'};
+const tip=$('tip');
+document.addEventListener('pointermove',e=>{const t=e.target.closest?.('[data-t]');if(!t){tip.style.opacity=0;return}tip.textContent=t.dataset.t;tip.style.opacity=1;tip.style.left=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8)+'px';tip.style.top=(e.clientY+18+tip.offsetHeight>innerHeight?e.clientY-tip.offsetHeight-12:e.clientY+18)+'px'});
+const F=(a,d)=>{const s=a.toFixed(d);return +s?s.replace('-','−'):s.replace('-','')};
+const T=(x,y,s,a='middle',c='#94a9c1',z=13,w=400)=>`<text x="${x}" y="${y}" text-anchor="${a}" fill="${c}" font-size="${z}" font-weight="${w}">${s}</text>`;
+// 横向分组条：rows=[[名称,值...]]
+function hbars(id,rows,ser,dp,unit=''){return W=>{const L=Math.min(W*.4,170),R=54,g=ser.length*17+15,H=rows.length*g+6,v=rows.flatMap(r=>r.slice(1)),lo=Math.min(0,...v),hi=Math.max(0,...v),pad=lo<0?46:0,x=k=>L+pad+(k-lo)/(hi-lo)*(W-L-R-pad);
+ let s=`<line x1="${x(0)}" x2="${x(0)}" y1="0" y2="${H}" stroke="#38536f"/>`;
+ rows.forEach((r,i)=>{const y=i*g+6;s+=T(L-8,y+ser.length*8.5+4,r[0],'end','#c3d0e0',13);ser.forEach((q,k)=>{const a=r[k+1],p=x(Math.min(0,a)),w=Math.max(2,Math.abs(x(a)-x(0)));s+=`<rect data-t="${r[0]}　${q[0]}：${F(a,dp)}${unit}" x="${p}" y="${y+k*17}" width="${w}" height="14" rx="3" fill="${q[1]}"/>`+T(a<0?p-5:p+w+5,y+k*17+11.5,F(a,dp),a<0?'end':'start','#dfe9f4',12.5)})});return[H,s]}}
+// 竖向分组柱
+function vbars(rows,ser,dp,unit=''){return W=>{const H=250,B=28,v=rows.flatMap(r=>r.slice(1)),lo=Math.min(0,...v),hi=Math.max(...v),y=k=>18+(hi-k)/(hi-lo)*(H-B-36),g=W/rows.length,bw=Math.min(rows.length<6?38:32,g*.76/ser.length);let lab='',s=`<line x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="#38536f"/>`;
+ rows.forEach((r,i)=>{const c=i*g+g/2;s+=T(c,H-6,W<520?r[0].replace(/^20/,'’'):r[0]);ser.forEach((q,k)=>{const a=r[k+1],x=c+(k-ser.length/2)*bw+1;s+=`<rect data-t="${r[0]}　${q[0]}：${F(a,dp)}${unit}" x="${x}" y="${Math.min(y(a),y(0))}" width="${bw-2}" height="${Math.max(2,Math.abs(y(a)-y(0)))}" rx="3" fill="${q[1]}"/>`;if(bw>=22||rows.length<6)lab+=T(x+bw/2-1,a<0?y(a)+15:y(a)-6,F(a,dp),'middle','#dfe9f4',W<520?11:12.5)})});return[H,s+lab]}}
+const io=[['2016—2024',C.in],['2025—2026.09',C.out]];
+const ideas=[
+{n:'一、越晚发生的涨跌，反转得越多',s:'RWREV5 · 近期加权反转',f:'−( 0.45 r<sub>1</sub> + 0.76 r<sub>2</sub> + 0.64 r<sub>3</sub> + 1.16 r<sub>4</sub> + 2.0 r<sub>5</sub> )',p:['论文把前收盘到 15:00 的涨跌当成一个数。但早上的涨跌已经有几个小时可以被纠正，刚发生的还没有。','把这段涨跌切成五块，越靠后权重越大。权重只用 2016—2024 年估计；后段重看，顺序仍是越晚越强。'],ct:'每一块涨跌，最后半小时回吐多少（回归系数 × 100，越负越强）',r:[['隔夜',.07,.18],['09:30—10:00',-.30,-.36],['10:00—12:00',-.26,-.58],['12:00—14:00',-.74,-.75],['14:00—15:00',-1.28,-2.02]],d:2,k:['0.022 / 0.024','0.79 bp','0.87']},
+{n:'二、最后半小时的涨跌会重复',s:'TODMOM20_C · 同时段延续',f:'过去 20 天「15:30 到收盘」收益的平均',p:['指数基金、按固定时间下单的机构，每天都在同一时段推同一批股票。如果是这样，一只股票过去的尾盘就能预测今天的尾盘。','对照很清楚：换成其他时段的历史，预测力为零，或者方向相反。'],ct:'用哪个时段的 20 天历史，来预测今天尾盘（RankIC）',r:[['09:30—10:00',-.0071,-.0192],['12:30—13:00',-.0009,-.0104],['14:30—15:00',.0020,-.0052],['15:00—15:30',-.0018,-.0109],['15:30—收盘',.0331,.03051]],d:3,k:['0.033 / 0.031','0.92 bp','0.015']},
+{n:'三、重复的是最后那一推',s:'CLOSEPR20 · 收盘压力',f:'过去 20 天「收盘价 ÷ 尾盘半小时均价 − 1」的平均',p:['想法二用了整个半小时。如果资金集中在最后几分钟进来，收盘价会明显偏离这半小时的均价，而且天天偏同一边。','这是最强的单个信号，风格只能解释它不到 4%。它和想法二相关 0.68，但放进同一个回归里仍有额外贡献。'],ct:'用哪根半小时线的「收盘 ÷ 均价」来预测今天尾盘（RankIC）',r:[['09:30 起',-.0043,-.0158],['11:00 起',.0013,.0013],['12:30 起',-.0002,-.0081],['14:00 起',0,-.0026],['15:00 起',-.0005,-.0143],['15:30 起',.0391,.0344]],d:3,k:['0.039 / 0.034','1.07 bp','0.010']},
+{n:'四、收盘那一推，第二天早上还回去',s:'MORN20 · 次日早盘',f:'z( 过去 20 天开盘半小时收益的平均 ) − z( CLOSEPR20 )',p:['如果收盘压力只是临时的，次日开盘后就该还回去；开盘也是固定时段进资金的地方。两件事合成一个信号，开盘竞价进、10:00 出。','每美元赚得最多，但开盘半小时噪音大：成本前夏普 3.2 / 2.0，回撤接近 10%，容量也小得多。'],ct:'用哪根半小时线的压力，反过来预测次日早盘（RankIC）',r:[['11:00 起',.0001,.0032],['12:30 起',.0014,-.0005],['14:00 起',.0014,-.0005],['15:00 起',.0025,.0012],['15:30 起',.0166,.0085]],d:3,k:['0.028 / 0.028','1.51 bp','−0.01']}];
+$('idealist').innerHTML=ideas.map((a,i)=>`<div class="idea"><div><h3>${a.n}</h3><small>${a.s}</small><div class="f">${a.f}</div>${a.p.map(t=>`<p>${t}</p>`).join('')}<dl><div><dt>RankIC 前段 / 后段</dt><dd>${a.k[0]}</dd></div><div><dt>每交易 1 美元（成本前）</dt><dd>${a.k[1]}</dd></div><div><dt>和基准相关</dt><dd>${a.k[2]}</dd></div></dl></div><figure class="panel"><h4>${a.ct}</h4><div class="c" id="i${i}"></div></figure></div>`).join('');
+$('tb').innerHTML=[['论文基准 ROD3','0.021 / 0.020','0.30','3.8 / 2.3','0.70','0.77','1'],['一、近期加权反转','0.022 / 0.024','0.33','4.0 / 3.2','0.79','0.82','0.87'],['二、同时段延续','0.033 / 0.031','0.72','6.9 / 4.7','0.92','0.66','0.02'],['三、收盘压力','0.039 / 0.034','0.92','8.2 / 6.1','1.07','0.80','0.01'],['一 + 二 + 三 等权','0.045 / 0.042','0.87','8.5 / 6.2','1.27','1.07','0.39'],['四、次日早盘','0.028 / 0.028','0.48','3.2 / 2.0','1.51','1.18','−0.01']].map((r,i)=>`<tr${i==4?' class="hi"':''}>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
+$('tn').innerHTML=[['论文基准','0.003','0.2','0.021 / 0.020'],['一、近期加权反转','−0.008','−0.5','0.022 / 0.024'],['二、同时段延续','0.020','3.0','0.033 / 0.031'],['三、收盘压力','0.030','6.9','0.039 / 0.034'],['一 + 二 + 三 等权','0.021','2.5','0.045 / 0.042'],['四、次日早盘','0.027','2.6','0.028 / 0.028']].map((r,i)=>`<tr${i==4?' class="hi"':''}>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
+const D={"d":["2026-10-01","2026-10-02","2026-10-05","2026-10-06","2026-10-07","2026-10-08","2026-10-09","2026-10-12","2026-10-13","2026-10-14","2026-10-15","2026-10-16","2026-10-19","2026-10-20","2026-10-21","2026-10-22","2026-10-23","2026-10-26","2026-10-27","2026-10-28","2026-10-29","2026-10-30","2026-11-02","2026-11-03","2026-11-04","2026-11-05","2026-11-06","2026-11-09","2026-11-10","2026-11-11","2026-11-12","2026-11-13","2026-11-16","2026-11-17","2026-11-18","2026-11-19","2026-11-20","2026-11-23","2026-11-24","2026-11-25","2026-11-30","2026-12-01","2026-12-02","2026-12-03","2026-12-04","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11"],"b":[0.12688,0.12602,0.14768,0.00916,0.20043,0.13391,0.05552,0.03638,-0.01038,-0.07875,-0.03967,-0.06016,-0.01098,0.0348,0.02453,-0.0657,0.03619,0.2303,-0.0561,0.00066,0.04879,0.19922,-0.16852,-0.0665,0.12468,-0.23175,-0.02315,0.2256,0.0204,-0.06116,-0.21648,0.07434,-0.11895,-0.13025,-0.0344,-0.09088,0.084,0.1054,0.05161,0.06285,-0.1837,0.11637,-0.02972,0.0344,0.02345,0.06385,-0.05044,-0.24151,-0.13546,-0.12469],"c":[0.12207,0.11381,0.0379,-0.07415,0.10945,0.02964,0.02615,0.03961,0.0364,-0.10665,0.01009,-0.08024,0.0017,0.09534,0.04084,0.02994,0.01492,0.14793,-0.01804,0.06487,0.01267,0.13184,-0.05401,0.03886,0.02178,-0.02324,0.01397,0.07722,0.14894,0.00636,-0.12765,-0.0292,-0.00178,-0.09705,-0.01034,0.03699,0.02843,0.06031,0.00352,0.03649,0.01061,0.06076,0.05707,-0.00865,0.00729,0.02924,0.03674,-0.0476,-0.12144,0.12863]};
+const line=W=>{const H=260,L=38,R=78,n=D.d.length,cum=k=>{let a=0;return D[k].map(v=>a+=v)},A=cum('c'),B=cum('b'),v=[0,...A,...B],lo=Math.min(...v),hi=Math.max(...v),x=i=>L+i/(n-1)*(W-L-R),y=k=>14+(hi-k)/(hi-lo)*(H-46);let s='';for(const t of[-.5,0,.5,1])if(t>=lo&&t<=hi)s+=`<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="${t?'#1a2b40':'#38536f'}"/>`+T(L-7,y(t)+4,t,'end');
+ [['b',B,C.base,'基准'],['c',A,C.in,'合成']].forEach(q=>{s+=`<path d="M${q[1].map((k,i)=>x(i)+','+y(k)).join('L')}" fill="none" stroke="${q[2]}" stroke-width="2"/>`+T(W-R+8,y(q[1][n-1])+4,q[3]+' '+q[1][n-1].toFixed(2),'start','#dfe9f4',13)});
+ D.d.forEach((d,i)=>{if(!i||d.slice(5,7)!=D.d[i-1].slice(5,7))s+=T(x(i),H-6,+d.slice(5,7)+' 月','start');s+=`<rect data-t="${d}　合成 ${D.c[i].toFixed(3)}，累计 ${A[i].toFixed(2)}；基准 ${D.b[i].toFixed(3)}，累计 ${B[i].toFixed(2)}" x="${x(i-.5)}" y="0" width="${(W-L-R)/(n-1)}" height="${H-24}" fill="transparent"/>`});return[H,s]};
+// 交易日时间轴
+const day=W=>{const m=W<620,H=m?250:200,L=m?8:20,R=m?8:20,x=h=>L+(h-9.5)/6.5*(W-L-R),y=m?96:88,h=34,seg=(a,b,c,o='')=>`<rect x="${x(a)}" y="${y}" width="${x(b)-x(a)}" height="${h}" fill="${c}" ${o}/>`;
+ let s=seg(9.5,15,'#173149')+seg(15,15.5,'#101d2e')+seg(15.5,16,'#5be5fb');
+ s+=`<path d="M${[[9.5,58],[10,49],[10.8,54],[11.5,44],[12.4,48],[13.2,34],[14,38],[14.6,24],[15,17]].map(p=>x(p[0])+','+(y-10-p[1])).join('L')}" fill="none" stroke="#7d95af" stroke-width="2"/><path d="M${[[15,17],[15.5,18],[15.8,31],[16,36]].map(p=>x(p[0])+','+(y-10-p[1])).join('L')}" fill="none" stroke="#5be5fb" stroke-width="2.5"/>`;
+ [9.5,11,12.5,14,15,16].filter(k=>!m||k!=11&&k!=14).forEach(k=>s+=T(x(k),y+h+18,Math.floor(k)+':'+(k%1?'30':'00'),k==9.5?'start':k==16||m&&k==15?'end':'middle'));
+ s+=T(x(12.2),y+22,m?'前收盘到 15:00：算信号':'前收盘到 15:00 的涨跌，加上过去 20 天的尾盘，用来算信号','middle','#e6eff9',14,600);
+ const z=x(15.25),q=x(15.75);
+ if(m){s+=`<path d="M${z},${y+h+24}V${y+h+50}M${q},${y+h+24}V${y+h+82}" stroke="#38536f"/>`+T(q-7,y+h+66,'15:00—15:30 空出来，用来计算和下单','end','#c3d0e0',13.5)+T(W-R,y+h+98,'15:30—16:00 预测并持有，收盘竞价离场','end','#5be5fb',13.5,600)}
+ else{s+=`<path d="M${z},${y+h}V${y+h+34}M${q},${y+h}V${y+h+54}" stroke="#38536f"/>`+T(z-8,y+h+48,'空出半小时，用来计算和下单','end','#c3d0e0',14)+T(W-R,y+h+70,'预测并持有这半小时，收盘竞价离场','end','#5be5fb',14,600)}
+ s+=T(L,m?14:16,'示意：一只当天下跌的股票','start','#94a9c1',13);return[H,s]};
+const charts={day,c1:vbars([['跌最多',1.21,2.59],['2',.67,.34],['3',-.14,-.72],['4',-.50,-1.26],['涨最多',-1.25,-.96]],[['我的检验',C.in],['论文',C.base]],2,' bp'),
+c2:vbars([['2016',2.93,4.70],['2017',2.07,4.40],['2018',3.13,6.01],['2019',3.91,4.87],['2020',2.74,6.91],['2021',1.05,5.44],['2022',3.06,3.11],['2023',5.10,4.79],['2024',1.10,2.63],['2025',3.32,5.43],['2026',2.36,8.53]],[['论文基准',C.base],['三个想法合成',C.in]],2,' bp'),
+c3:hbars('',[['15:30',1.27],['15:35',1.04],['15:40',.99],['15:45',.94],['15:50',.93],['15:55',.58]],[['每美元',C.in]],2,' bp'),
+c4:hbars('',[['15:30 到收盘',.045],['隔夜',.004],['次日白天',-.007],['次日尾盘',.034]],[['RankIC',C.in]],3),
+c5:line,
+c6:hbars('',[['论文基准',.012,-.009],['一、近期加权反转',.052,.011],['二、同时段延续',.053,.047],['三、收盘压力',.059,.056],['一 + 二 + 三',.078,.055],['四、次日早盘',.018,.014]],[['2020—2023',C.in],['2024—2026.11',C.out]],3)};
+ideas.forEach((a,i)=>charts['i'+i]=hbars('',a.r,io,a.d));
+const draw=el=>{const W=el.clientWidth;if(W<120||el._w==W)return;el._w=W;const[H,s]=charts[el.id](W);el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" height="${H}">${s}</svg>`};
+const ro=new ResizeObserver(es=>es.forEach(e=>draw(e.target)));Object.keys(charts).forEach(k=>{draw($(k));ro.observe($(k))});
+}
+</script>
+</body></html>
